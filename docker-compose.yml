@@ -1,0 +1,27 @@
+version: "3.9"
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: idep
+      POSTGRES_USER: idep
+      POSTGRES_PASSWORD: idep
+    ports:
+      - "5432:5432"
+
+  api:
+    build: .
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    env_file: .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+
+  ui:
+    build: .
+    command: streamlit run ui/streamlit_app.py --server.port 8501
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
